@@ -1,0 +1,105 @@
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+import random
+import pyautogui
+from PIL import Image
+import subprocess
+pyautogui.FAILSAFE = False
+# Function to handle the /start command
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(f'Hi, {update.effective_user.first_name}!, type /help for list commands')
+
+async def randnum(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(f'The number is: {random.randint(1,100)}')
+
+async def callbao(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    for i in range(5):
+        await update.message.reply_text(f'@imfuhbao19 pls wake up')
+
+async def dice(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_dice()    
+
+async def capture(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    screenshot = pyautogui.screenshot("shot.png")
+    x, y = pyautogui.position()
+    cursor = Image.open('cursor.png')
+    screenshot.paste(cursor, (x, y), cursor)
+    screenshot.save('shot.png')
+    await update.message.reply_photo("shot.png")
+
+async def say(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_arg = " ".join(context.args)
+    if not context.args:
+        return
+    await update.message.reply_text(user_arg)
+
+async def click(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pyautogui.click()
+    await update.message.reply_text("Clicked")
+
+async def type(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_arg = " ".join(context.args)
+    pyautogui.typewrite(user_arg)
+    await update.message.reply_text("Typed")
+
+async def help(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(f'List of commands\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/enter: press the enter key')
+
+async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_arg = context.args
+    if len(user_arg) < 2:
+        await update.message.reply_text(f"Please provide 2 arguments")
+    
+    pyautogui.moveTo(int(user_arg[0]), int(user_arg[1]))
+    await update.message.reply_text("Moved cursor")
+
+async def enter(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pyautogui.press('enter')
+    await update.message.reply_text("Pressed Enter")
+
+import asyncio
+
+async def execute(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    
+    if not context.args:
+        await update.message.reply_text("Please provide a command.")
+        return
+
+    try:
+        process = await asyncio.create_subprocess_exec(
+            *context.args,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE
+        )
+        stdout, stderr = await process.communicate()
+
+        output = stdout.decode().strip() or stderr.decode().strip()
+        
+        if not output:
+            output = "No output"
+
+        await update.message.reply_text(f"```\n{output}\n```", parse_mode="MarkdownV2")
+        await update.message.reply_text("Executed")
+
+    except Exception as e:
+        await update.message.reply_text(f"Error: {e}")
+
+if __name__ == '__main__':
+    app = ApplicationBuilder().token("8375531255:AAEh0P1ZTb-8OYqLl6fTuXVly67zuDRX0Kg").build()
+    
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("randnum", randnum))
+    app.add_handler(CommandHandler("callbao", callbao))
+    app.add_handler(CommandHandler("help", help))
+    app.add_handler(CommandHandler("dice", dice))
+    app.add_handler(CommandHandler("capture", capture))
+    app.add_handler(CommandHandler("say", say))
+    app.add_handler(CommandHandler("moveto", moveto))
+    app.add_handler(CommandHandler("click", click))
+    app.add_handler(CommandHandler("type", type))
+    app.add_handler(CommandHandler("enter", enter))
+    app.add_handler(CommandHandler("execute", execute))
+    print("running")
+    app.run_polling()
+    

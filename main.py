@@ -4,7 +4,12 @@ import random
 import pyautogui
 from PIL import Image
 import subprocess
+import tkinter as tk
 pyautogui.FAILSAFE = False
+
+root = tk.Tk()
+root.withdraw()
+
 # Function to handle the /start command
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f'Hi, {update.effective_user.first_name}!, type /help for list commands')
@@ -27,6 +32,14 @@ async def capture(update: Update, context: ContextTypes.DEFAULT_TYPE):
     screenshot.save('shot.png')
     await update.message.reply_photo("shot.png")
 
+async def getres(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    width = root.winfo_screenwidth()
+    height = root.winfo_screenheight()
+    await update.message.reply_text(f"{width}×{height}")
+
+async def curpos(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    x, y = pyautogui.position()
+    await update.message.reply_text(f"Mouse position: {x}×{y}")
 async def say(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = " ".join(context.args)
     if not context.args:
@@ -37,13 +50,17 @@ async def click(update: Update, context: ContextTypes.DEFAULT_TYPE):
     pyautogui.click()
     await update.message.reply_text("Clicked")
 
+async def dclick(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pyautogui.doubleClick()
+    await update.message.reply_text("Double clicked")
+
 async def type(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = " ".join(context.args)
     pyautogui.typewrite(user_arg)
     await update.message.reply_text("Typed")
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(f'List of commands\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/enter: press the enter key')
+    await update.message.reply_text(f'List of commands\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/enter: press the enter key\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click')
 
 async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = context.args
@@ -100,6 +117,9 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("type", type))
     app.add_handler(CommandHandler("enter", enter))
     app.add_handler(CommandHandler("execute", execute))
+    app.add_handler(CommandHandler("getres", getres))
+    app.add_handler(CommandHandler("curpos", curpos))
+    app.add_handler(CommandHandler("dclick", dclick))
     print("running")
     app.run_polling()
     

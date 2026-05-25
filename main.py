@@ -60,7 +60,7 @@ async def type(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Typed")
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(f'List of commands\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/enter: press the enter key\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click')
+    await update.message.reply_text(f'List of commands\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list')
 
 async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = context.args
@@ -70,15 +70,9 @@ async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     pyautogui.moveTo(int(user_arg[0]), int(user_arg[1]))
     await update.message.reply_text("Moved cursor")
 
-async def enter(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    pyautogui.press('enter')
-    await update.message.reply_text("Pressed Enter")
-
 import asyncio
 
 async def execute(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    
     if not context.args:
         await update.message.reply_text("Please provide a command.")
         return
@@ -101,6 +95,32 @@ async def execute(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     except Exception as e:
         await update.message.reply_text(f"Error: {e}")
+async def rclick(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pyautogui.rightClick()
+    await update.message.reply_text("Right clicked")
+
+import pyautogui
+from telegram import Update
+from telegram.ext import ContextTypes
+
+import pyautogui
+from telegram import Update
+from telegram.ext import ContextTypes
+
+async def pkey(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        keys_list = "\n".join(pyautogui.KEYBOARD_KEYS)
+        await update.message.reply_text(f"List of keys:\n{keys_list}")
+        return
+
+    try:
+        keys_to_press = [key.lower() for key in context.args]
+        pyautogui.hotkey(*keys_to_press)
+        await update.message.reply_text(f"Pressed")
+        
+    except Exception as e:
+        await update.message.reply_text("Key doesnt exist or error")
+
 
 if __name__ == '__main__':
     app = ApplicationBuilder().token("8375531255:AAEh0P1ZTb-8OYqLl6fTuXVly67zuDRX0Kg").build()
@@ -115,11 +135,12 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("moveto", moveto))
     app.add_handler(CommandHandler("click", click))
     app.add_handler(CommandHandler("type", type))
-    app.add_handler(CommandHandler("enter", enter))
     app.add_handler(CommandHandler("execute", execute))
     app.add_handler(CommandHandler("getres", getres))
     app.add_handler(CommandHandler("curpos", curpos))
     app.add_handler(CommandHandler("dclick", dclick))
+    app.add_handler(CommandHandler("rclick", rclick))
+    app.add_handler(CommandHandler("pkey", pkey))
     print("running")
     app.run_polling()
     

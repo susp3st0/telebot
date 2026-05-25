@@ -60,7 +60,7 @@ async def type(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Typed")
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(f'List of commands\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list')
+    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list')
 
 async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = context.args
@@ -107,6 +107,12 @@ import pyautogui
 from telegram import Update
 from telegram.ext import ContextTypes
 
+async def about(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_photo(
+            photo=random.choice(['pfp/i1.jpg','pfp/i2.jpg','pfp/i3.jpg','pfp/i4.jpg','pfp/i5.jpg']),
+            caption="Created by @susp3st0\nCreated in 2026\nA bot created when i bored, then i have a idea about this bot"
+        )
+
 async def pkey(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not context.args:
         keys_list = "\n".join(pyautogui.KEYBOARD_KEYS)
@@ -141,6 +147,7 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("dclick", dclick))
     app.add_handler(CommandHandler("rclick", rclick))
     app.add_handler(CommandHandler("pkey", pkey))
+    app.add_handler(CommandHandler("about", about))
     print("running")
     app.run_polling()
     

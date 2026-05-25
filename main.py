@@ -60,7 +60,7 @@ async def type(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Typed")
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list')
+    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list\n/srup: scroll up\n/srdown: scroll down')
 
 async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = context.args
@@ -127,6 +127,13 @@ async def pkey(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception as e:
         await update.message.reply_text("Key doesnt exist or error")
 
+async def srup(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pyautogui.scroll(300)
+    await update.message.reply_text("Scrolled")
+
+async def srdown(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    pyautogui.scroll(-300)
+    await update.message.reply_text("Scrolled")
 
 if __name__ == '__main__':
     app = ApplicationBuilder().token("8375531255:AAEh0P1ZTb-8OYqLl6fTuXVly67zuDRX0Kg").build()
@@ -148,6 +155,8 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("rclick", rclick))
     app.add_handler(CommandHandler("pkey", pkey))
     app.add_handler(CommandHandler("about", about))
+    app.add_handler(CommandHandler("srup", srup))
+    app.add_handler(CommandHandler("srdown", srdown))
     print("running")
     app.run_polling()
     

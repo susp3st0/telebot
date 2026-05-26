@@ -5,6 +5,7 @@ import pyautogui
 from PIL import Image
 import subprocess
 import tkinter as tk
+from pyscreenrecorder import ScreenRecorder
 pyautogui.FAILSAFE = False
 
 root = tk.Tk()
@@ -60,7 +61,7 @@ async def type(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Typed")
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list\n/srup: scroll up\n/srdown: scroll down')
+    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list\n/srup: scroll up\n/srdown: scroll down\n/record: Record for 5 seconds')
 
 async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = context.args
@@ -135,6 +136,18 @@ async def srdown(update: Update, context: ContextTypes.DEFAULT_TYPE):
     pyautogui.scroll(-300)
     await update.message.reply_text("Scrolled")
 
+async def record(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Recording...")
+    ScreenRecorder(
+        filename="record.mp4",
+        duration=5,
+        fps=10,
+        monitor_number=1,
+        mouse=True,
+    )
+    await update.message.reply_text("Sending...")
+    await update.message.reply_video(video='record.mp4',caption="Result")
+
 if __name__ == '__main__':
     app = ApplicationBuilder().token("8539639338:AAHt1kfdzqC8utYLh6_rBZnkNYwUa1xAqUA").build()
     
@@ -157,6 +170,7 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("about", about))
     app.add_handler(CommandHandler("srup", srup))
     app.add_handler(CommandHandler("srdown", srdown))
+    app.add_handler(CommandHandler("record", record, block=False))
     print("running")
     app.run_polling()
     

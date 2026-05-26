@@ -136,7 +136,7 @@ async def srdown(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Scrolled")
 
 if __name__ == '__main__':
-    app = ApplicationBuilder().token("8375531255:AAEh0P1ZTb-8OYqLl6fTuXVly67zuDRX0Kg").build()
+    app = ApplicationBuilder().token("8539639338:AAHt1kfdzqC8utYLh6_rBZnkNYwUa1xAqUA").build()
     
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("randnum", randnum))

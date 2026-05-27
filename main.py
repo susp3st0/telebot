@@ -7,7 +7,9 @@ from PIL import Image
 import subprocess
 import platform
 import tkinter as tk
+import cpuinfo
 from pyscreenrecorder import ScreenRecorder
+import psutil
 pyautogui.FAILSAFE = False
 
 root = tk.Tk()
@@ -151,7 +153,7 @@ async def record(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_video(video='record.mp4',caption="Result")
 
 async def pcinfo(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(f"OS: {(platform.system())} {platform.release()}\nVersion: {platform.version()}\nArcht.: {platform.architecture()[0]}, {platform.architecture()[1]}")
+    await update.message.reply_text(f"OS: {(platform.system())} {platform.release()}\nVersion: {platform.version()}\nArcht.: {platform.architecture()[0]}, {platform.architecture()[1]}\n\nCPU: {cpuinfo.get_cpu_info()['brand_raw']}\nLogical Cores: {psutil.cpu_count(logical=True)}\nPhysical Cores: {psutil.cpu_count(logical=False)}\n\nTotal RAM: {(psutil.virtual_memory().total / (1024 ** 3)):.2f} gb")
 
 if __name__ == '__main__':
     app = ApplicationBuilder().token("8539639338:AAGdDEh5t9wIDqlE3Vr22N1TuDRenCJrolk").build()

@@ -1,0 +1,6 @@
+python-telegram-bot
+pillow
+pyautogui
+pyscreenrecorder
+psutil
+py-cpuinfo

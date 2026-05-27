@@ -1,9 +1,11 @@
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+import os
 import random
 import pyautogui
 from PIL import Image
 import subprocess
+import platform
 import tkinter as tk
 from pyscreenrecorder import ScreenRecorder
 pyautogui.FAILSAFE = False
@@ -148,8 +150,11 @@ async def record(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Sending...")
     await update.message.reply_video(video='record.mp4',caption="Result")
 
+async def pcinfo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(f"OS: {(platform.system())} {platform.release()}\nVersion: {platform.version()}\nArcht.: {platform.architecture()[0]}, {platform.architecture()[1]}")
+
 if __name__ == '__main__':
-    app = ApplicationBuilder().token("8539639338:AAHt1kfdzqC8utYLh6_rBZnkNYwUa1xAqUA").build()
+    app = ApplicationBuilder().token("8539639338:AAGdDEh5t9wIDqlE3Vr22N1TuDRenCJrolk").build()
     
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("randnum", randnum))
@@ -171,6 +176,7 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("srup", srup))
     app.add_handler(CommandHandler("srdown", srdown))
     app.add_handler(CommandHandler("record", record, block=False))
+    app.add_handler(CommandHandler("pcinfo", pcinfo))
     print("running")
     app.run_polling()
     

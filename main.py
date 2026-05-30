@@ -8,6 +8,7 @@ import subprocess
 import platform
 import tkinter as tk
 import asyncio
+import requests
 import cpuinfo
 from pyscreenrecorder import ScreenRecorder
 import psutil
@@ -72,8 +73,19 @@ async def type(update: Update, context: ContextTypes.DEFAULT_TYPE):
     pyautogui.typewrite(user_arg)
     await update.message.reply_text("Typed")
 
+async def waifu(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    try:
+        response = requests.get(
+            "https://api.waifu.im/images",
+            params={"IncludedTags": "waifu"}
+        )
+        data = response.json()
+        await update.message.reply_photo(photo=f"{data["items"][0]["url"]}", caption="Powered by Waifu.im")
+    except Exception as e:
+        await update.message.reply_text(f"Error: {e}")
+
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/call: call a person\n/dice: self explaintory\n/calc [operation]: Calculator\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list\n/srup: scroll up\n/srdown: scroll down\n/record: Record for 5 seconds')
+    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/waifu: random waifu image, must be goonable (pls dont)\n/call: call a person\n/dice: self explaintory\n/calc [operation]: Calculator\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list\n/srup: scroll up\n/srdown: scroll down\n/record: Record for 5 seconds')
 
 async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = context.args
@@ -194,6 +206,7 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("record", record, block=False))
     app.add_handler(CommandHandler("pcinfo", pcinfo))
     app.add_handler(CommandHandler("calc", calc))
+    app.add_handler(CommandHandler("waifu", waifu))
     print("running")
     app.run_polling()
     

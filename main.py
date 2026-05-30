@@ -7,6 +7,7 @@ from PIL import Image
 import subprocess
 import platform
 import tkinter as tk
+import asyncio
 import cpuinfo
 from pyscreenrecorder import ScreenRecorder
 import psutil
@@ -22,12 +23,19 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def randnum(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f'The number is: {random.randint(1,100)}')
 
-async def callbao(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def call(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
     for i in range(5):
-        await update.message.reply_text(f'@imfuhbao19 pls wake up')
+        await update.message.reply_text(f'{" ".join(context.args)} pls wake up')
 
 async def dice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_dice()    
+
+async def calc(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not context.args:
+        await update.message.reply_text("Enter a operation")
+        return
+    await update.message.reply_text(eval("".join(context.args)))
 
 async def capture(update: Update, context: ContextTypes.DEFAULT_TYPE):
     screenshot = pyautogui.screenshot("shot.png")
@@ -65,7 +73,7 @@ async def type(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Typed")
 
 async def help(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/callbao: call bao\n/dice: self explaintory\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list\n/srup: scroll up\n/srdown: scroll down\n/record: Record for 5 seconds')
+    await update.message.reply_text(f'List of commands\n/about: About this bot\n/randnum: random number from 1-100\n/call: call a person\n/dice: self explaintory\n/calc [operation]: Calculator\n/say [string]: say something\nList of remote commands:\n/moveto [x] [y]: move the cursor\n/click: self explaintory\n/type [string]: type into textbox\n/capture: screenshot\n/execute [command]: trigger command\n/getres: get screen resolution\n/curpos: get cursor position\n/dclick: double click\n/rclick: right click\n/pkey [key] [key] [key] : press key(s), leave blank for list\n/srup: scroll up\n/srdown: scroll down\n/record: Record for 5 seconds')
 
 async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_arg = context.args
@@ -74,8 +82,6 @@ async def moveto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     pyautogui.moveTo(int(user_arg[0]), int(user_arg[1]))
     await update.message.reply_text("Moved cursor")
-
-import asyncio
 
 async def execute(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not context.args:
@@ -100,17 +106,10 @@ async def execute(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     except Exception as e:
         await update.message.reply_text(f"Error: {e}")
+
 async def rclick(update: Update, context: ContextTypes.DEFAULT_TYPE):
     pyautogui.rightClick()
     await update.message.reply_text("Right clicked")
-
-import pyautogui
-from telegram import Update
-from telegram.ext import ContextTypes
-
-import pyautogui
-from telegram import Update
-from telegram.ext import ContextTypes
 
 async def about(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_photo(
@@ -133,24 +132,39 @@ async def pkey(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("Key doesnt exist or error")
 
 async def srup(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    pyautogui.scroll(300)
+    pyautogui.scroll(100)
     await update.message.reply_text("Scrolled")
 
 async def srdown(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    pyautogui.scroll(-300)
+    pyautogui.scroll(100)
     await update.message.reply_text("Scrolled")
 
 async def record(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    monitor = int(context.args[0])
     await update.message.reply_text("Recording...")
-    ScreenRecorder(
-        filename="record.mp4",
-        duration=5,
-        fps=10,
-        monitor_number=1,
-        mouse=True,
-    )
-    await update.message.reply_text("Sending...")
-    await update.message.reply_video(video='record.mp4',caption="Result")
+    if not context.args:
+        ScreenRecorder(
+            filename="record.mp4",
+            duration=5,
+            fps=10,
+            monitor_number=1,
+            mouse=True,
+        )
+        await update.message.reply_text("Sending...")
+        await update.message.reply_video(video='record.mp4',caption="Result")
+        return
+    try:
+        ScreenRecorder(
+            filename="record.mp4",
+            duration=5,
+            fps=10,
+            monitor_number=monitor,
+            mouse=True,
+        )
+        await update.message.reply_text("Sending...")
+        await update.message.reply_video(video='record.mp4',caption="Result")
+    except Exception as e:
+        await update.message.reply_text(f"Error: {e}")
 
 async def pcinfo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"OS: {(platform.system())} {platform.release()}\nVersion: {platform.version()}\nArcht.: {platform.architecture()[0]}, {platform.architecture()[1]}\n\nCPU: {cpuinfo.get_cpu_info()['brand_raw']}\nLogical Cores: {psutil.cpu_count(logical=True)}\nPhysical Cores: {psutil.cpu_count(logical=False)}\n\nTotal RAM: {(psutil.virtual_memory().total / (1024 ** 3)):.2f} gb")
@@ -160,7 +174,7 @@ if __name__ == '__main__':
     
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("randnum", randnum))
-    app.add_handler(CommandHandler("callbao", callbao))
+    app.add_handler(CommandHandler("call", call))
     app.add_handler(CommandHandler("help", help))
     app.add_handler(CommandHandler("dice", dice))
     app.add_handler(CommandHandler("capture", capture))
@@ -179,6 +193,7 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("srdown", srdown))
     app.add_handler(CommandHandler("record", record, block=False))
     app.add_handler(CommandHandler("pcinfo", pcinfo))
+    app.add_handler(CommandHandler("calc", calc))
     print("running")
     app.run_polling()
     

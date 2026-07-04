@@ -9,9 +9,11 @@ import platform
 import tkinter as tk
 import asyncio
 import requests
+from chatterbot import ChatBot
 import cpuinfo
 from pyscreenrecorder import ScreenRecorder
 import psutil
+from chatterbot.trainers import ChatterBotCorpusTrainer
 pyautogui.FAILSAFE = False
 
 root = tk.Tk()
@@ -181,8 +183,37 @@ async def record(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def pcinfo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(f"OS: {(platform.system())} {platform.release()}\nVersion: {platform.version()}\nArcht.: {platform.architecture()[0]}, {platform.architecture()[1]}\n\nCPU: {cpuinfo.get_cpu_info()['brand_raw']}\nLogical Cores: {psutil.cpu_count(logical=True)}\nPhysical Cores: {psutil.cpu_count(logical=False)}\n\nTotal RAM: {(psutil.virtual_memory().total / (1024 ** 3)):.2f} gb")
 
+bot = ChatBot(
+    'opsec_bot',
+    storage_adapter='chatterbot.storage.SQLStorageAdapter',
+    logic_adapters=[
+        'chatterbot.logic.MathematicalEvaluation',
+        {
+            'import_path': 'chatterbot.logic.BestMatch',
+            'default_response': 'I am sorry, but I do not understand.',
+            'maximum_similarity_threshold': 0.90
+        },
+        {
+            'import_path': 'chatterbot.logic.SpecificResponseAdapter',
+            'input_text': 'What is your name?',
+            'output_text': 'opsec_bot'
+        },
+    ],
+    database_uri='sqlite:///database.db'
+)
+trainer = ChatterBotCorpusTrainer(bot)
+trainer.train("chatterbot.corpus.english")
+async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    user_input = " ".join(context.args)
+    if not context.args:
+        await update.message.reply_text("Enter a message")
+        return
+
+    bot_response = bot.get_response(user_input)
+    await update.message.reply_text(str(bot_response))
+
 if __name__ == '__main__':
-    app = ApplicationBuilder().token("8539639338:AAGdDEh5t9wIDqlE3Vr22N1TuDRenCJrolk").build()
+    app = ApplicationBuilder().token("8539639338:AAELo16kswr9uOV9vMS-xxPtqGgZf99ZK0o").build()
     
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("randnum", randnum))
@@ -207,6 +238,7 @@ if __name__ == '__main__':
     app.add_handler(CommandHandler("pcinfo", pcinfo))
     app.add_handler(CommandHandler("calc", calc))
     app.add_handler(CommandHandler("waifu", waifu))
+    app.add_handler(CommandHandler("chat", chat))
     print("running")
     app.run_polling()
     

@@ -4,3 +4,8 @@ pyautogui
 pyscreenrecorder
 psutil
 py-cpuinfo
+requests
+click
+chatterbot
+chatterbot-corpus
+pyyaml

@@ -258,7 +258,7 @@ async def aichat(update: Update, context: ContextTypes.DEFAULT_TYPE):
     waiting = await update.message.reply_text("⌛")
     try:
         response = await ollama.AsyncClient().chat(
-            model='batiai/gemma4-e2b:q4',
+            model='minimax-m3:cloud',
             messages=user_history[chat_id]
         )
         await waiting.edit_text(text=f"{response['message']['content']}")

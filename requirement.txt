@@ -9,3 +9,4 @@ click
 chatterbot
 chatterbot-corpus
 pyyaml
+ollama
